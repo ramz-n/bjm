@@ -11,6 +11,7 @@ import Committee from "./pages/Committee";
 import OtherEvents from "./pages/OtherEvents";
 import Donate from "./pages/Donate";
 import Install from "./components/Install";
+import AdminDashboard from "./pages/AdminDashboard";
 
 function App() {
   return (
@@ -28,6 +29,8 @@ function App() {
           <Route path="/99-names" element={<Names />} />
           <Route path="/learn" element={<Learn />} />
           <Route path="/donate" element={<Donate />} />
+
+          <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
       </main>
       <Footer />
