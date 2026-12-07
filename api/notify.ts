@@ -15,24 +15,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             .json({ error: "Unauthorized: Incorrect admin password" });
     }
 
-    if (!process.env.VITE_VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
-        return res
-            .status(500)
-            .json({ error: "Server misconfigured: Missing VAPID keys" });
+    const publicKey = process.env.VITE_VAPID_PUBLIC_KEY?.trim();
+    const privateKey = process.env.VAPID_PRIVATE_KEY?.trim();
+
+    if (!publicKey || !privateKey) {
+        return res.status(500).json({
+            error: "Missing VITE_VAPID_PUBLIC_KEY or VAPID_PRIVATE_KEY in env vars",
+        });
     }
 
-    webpush.setVapidDetails(
-        "mailto:admin@barkatimasjid.com",
-        process.env.VITE_VAPID_PUBLIC_KEY,
-        process.env.VAPID_PRIVATE_KEY,
-    );
-
-    const db = createClient({
-        url: process.env.TURSO_DATABASE_URL!,
-        authToken: process.env.TURSO_AUTH_TOKEN!,
-    });
-
     try {
+        webpush.setVapidDetails(
+            "mailto:admin@barkatimasjid.com",
+            publicKey,
+            privateKey,
+        );
+
+        const db = createClient({
+            url: process.env.TURSO_DATABASE_URL!,
+            authToken: process.env.TURSO_AUTH_TOKEN!,
+        });
+
         const result = await db.execute(
             "SELECT id, endpoint, p256dh, auth FROM subscriptions",
         );
@@ -60,7 +63,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                             args: [row.id],
                         });
                     } else {
-                        console.error("Push error for sub:", row.id, err);
+                        console.error("Push error:", err);
                     }
                 }
             }),
@@ -69,8 +72,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res
             .status(200)
             .json({ success: true, sent, total: result.rows.length });
-    } catch (error) {
+    } catch (error: any) {
         console.error("Notification broadcast error:", error);
-        return res.status(500).json({ error: "Failed to send notifications" });
+        return res.status(500).json({
+            error: error?.message || "Failed to send notifications",
+        });
     }
 }
