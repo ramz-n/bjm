@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { createClient } from "@libsql/client";
+import { createClient } from "@libsql/client/web";
 
 const db = createClient({
     url: process.env.TURSO_DATABASE_URL!,
@@ -26,7 +26,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
         return res.status(201).json({ success: true });
     } catch (error) {
-        console.error("Turso insert error:", error);
+        console.error("DB insert error:", error);
         return res.status(500).json({ error: "Failed to save subscription" });
     }
 }
