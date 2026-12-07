@@ -1,6 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@libsql/client/web";
-import webpush from "web-push";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.method !== "POST") {
@@ -20,11 +19,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (!publicKey || !privateKey) {
         return res.status(500).json({
-            error: "Missing VITE_VAPID_PUBLIC_KEY or VAPID_PRIVATE_KEY in env vars",
+            error: "Missing VITE_VAPID_PUBLIC_KEY or VAPID_PRIVATE_KEY in Vercel env vars",
         });
     }
 
     try {
+        const webpushModule = await import("web-push");
+        const webpush = webpushModule.default || webpushModule;
+
         webpush.setVapidDetails(
             "mailto:admin@barkatimasjid.com",
             publicKey,
