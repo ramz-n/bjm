@@ -28,8 +28,6 @@ export async function subscribeToPushNotifications(): Promise<boolean> {
     }
 
     const registration = await navigator.serviceWorker.ready;
-
-    // Check if already subscribed
     let subscription = await registration.pushManager.getSubscription();
 
     if (!subscription) {
@@ -39,14 +37,13 @@ export async function subscribeToPushNotifications(): Promise<boolean> {
         });
     }
 
-    // Send the subscription object to John's backend/database
-    await fetch("https://YOUR_BACKEND_API/api/subscribe", {
+    const response = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(subscription),
     });
 
-    return true;
+    return response.ok;
 }
 
 export async function syncPushSubscription(): Promise<boolean> {
@@ -64,8 +61,6 @@ export async function syncPushSubscription(): Promise<boolean> {
     }
 
     const registration = await navigator.serviceWorker.ready;
-
-    // Reuse existing subscription if present, otherwise create a new one
     let subscription = await registration.pushManager.getSubscription();
 
     if (!subscription) {
@@ -75,7 +70,6 @@ export async function syncPushSubscription(): Promise<boolean> {
         });
     }
 
-    // Send subscription to Vercel -> Turso
     const response = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
