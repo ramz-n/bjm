@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { createClient } from "@libsql/client";
+import { createClient } from "@libsql/client/web";
 
 const db = createClient({
     url: process.env.TURSO_DATABASE_URL!,
@@ -18,7 +18,6 @@ function isAuthorized(req: VercelRequest): boolean {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-
     if (req.method === "GET") {
         try {
             const result = await db.execute(
