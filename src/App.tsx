@@ -12,8 +12,14 @@ import OtherEvents from "./pages/OtherEvents";
 import Donate from "./pages/Donate";
 import Install from "./components/Install";
 import AdminDashboard from "./pages/AdminDashboard";
+import { syncPushSubscription } from "./utils/pushNotifications";
+import { useEffect } from "react";
 
 function App() {
+  useEffect(() => {
+    syncPushSubscription().catch(console.error);
+  }, []);
+
   return (
     <div className="min-h-screen bg-white">
       <Install />
