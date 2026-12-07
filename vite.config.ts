@@ -17,7 +17,7 @@ export default defineConfig({
         short_name: "Barkati Masjid",
         description: "Oldest mosque in Chitwan",
         display: "standalone",
-        start_url: '/',
+        start_url: "/",
         icons: [
           {
             src: "icon-192x192.png",
@@ -31,6 +31,18 @@ export default defineConfig({
           },
         ],
       },
+      workbox: {
+        importScripts: ["push-sw.js"],
+        navigateFallbackDenylist: [/^\/api/],
+      },
     }),
   ],
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://localhost:3001",
+        changeOrigin: true,
+      },
+    },
+  },
 });
