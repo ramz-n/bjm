@@ -166,7 +166,7 @@ const OtherEvents = () => {
               {t.otherEvents.headings}
             </p>
           </div>
-          {newEvents && newEvents.length > 0 && (
+          {!isLoading && newEvents.length > 0 && (
             <div>
               <h2 className="text-3xl font-extrabold leading-[1.15] tracking-tight text-primary md:text-5xl">
                 Upcoming News
