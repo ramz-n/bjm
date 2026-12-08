@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { CalendarDays, Clock3 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { CalendarCheck2, CalendarDays, Clock3 } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 
 import {
@@ -10,6 +10,7 @@ import {
 import { formatNepaliDate } from "../utils/nepali-date";
 import { formatGregorianDate } from "../data/prayer-schedule";
 import { HIJRI_MONTHS_EN, HIJRI_MONTHS_NP } from "../utils";
+import type { MasjidEvent } from "../types/masjid";
 
 const NEPALI_DIGITS = "०१२३४५६७८९";
 
@@ -40,6 +41,9 @@ const formatHijriDate = (date: string, language: "en" | "np") => {
 
 const OtherEvents = () => {
   const { language, t } = useLanguage();
+
+  const [newEvents, setNewEvents] = useState<MasjidEvent[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const events = useMemo(() => {
     const currentHijriYear = getCurrentHijriYear();
@@ -112,6 +116,24 @@ const OtherEvents = () => {
   const getEventName = (key: keyof typeof t.otherEvents.events) =>
     t.otherEvents.events[key];
 
+  const fetchEvents = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/events");
+      if (!res.ok) throw new Error("Failed to load events");
+      const data = await res.json();
+      setNewEvents(Array.isArray(data) && data.length > 0 ? data.at(-1) : null);
+    } catch (err) {
+      console.error("Fetch events error:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchEvents();
+  }, [fetchEvents]);
+
   return (
     <section id="other-events" className="w-full">
       {/* Hero */}
@@ -144,6 +166,46 @@ const OtherEvents = () => {
               {t.otherEvents.headings}
             </p>
           </div>
+          {newEvents && newEvents.length > 0 && (
+            <div>
+              <h2 className="text-3xl font-extrabold leading-[1.15] tracking-tight text-primary md:text-5xl">
+                Upcoming News
+                <span className="text-secondary-green"> & Events</span>
+              </h2>
+
+              <div className="mb-14 mt-6 overflow-hidden rounded-3xl bg-primary-dim text-primary shadow-lg">
+                <div className="grid md:grid-cols-[1fr_auto]">
+                  <div className="p-7 md:p-10">
+                    <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-islamic-gold px-4 py-2 text-xs font-bold uppercase tracking-wider">
+                      <CalendarCheck2 size={15} />
+                      New Events
+                    </div>
+
+                    <h3 className="text-2xl font-bold md:text-4xl">
+                      {newEvents[0].title}
+                    </h3>
+
+                    <div className="mt-8 grid gap-6 sm:grid-cols-3">
+                      <div>
+                        <p className="mb-2 text-xs text-primary">Details:</p>
+                        <p className="font-extrabold">
+                          {newEvents[0].description ||
+                            "No description available."}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="mb-2 text-xs text-primary">Venue:</p>
+                        <p className="font-extrabold">
+                          {newEvents[0].event_date} at {newEvents[0].event_time}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           <h2 className="text-3xl font-extrabold leading-[1.15] tracking-tight text-primary md:text-5xl">
             {t.otherEvents.title1}

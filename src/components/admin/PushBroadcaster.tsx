@@ -7,7 +7,7 @@ interface PushBroadcasterProps {
 export function PushBroadcaster({ adminSecret }: PushBroadcasterProps) {
     const [pushTitle, setPushTitle] = useState("Barkati Masjid");
     const [pushBody, setPushBody] = useState("");
-    const [pushUrl, setPushUrl] = useState("/");
+    const [pushUrl, setPushUrl] = useState("/other-events");
     const [isSendingPush, setIsSendingPush] = useState(false);
     const [pushStatus, setPushStatus] = useState<{
         type: "success" | "error" | "";
@@ -29,7 +29,7 @@ export function PushBroadcaster({ adminSecret }: PushBroadcasterProps) {
                     adminSecret,
                     title: pushTitle.trim() || "Barkati Masjid",
                     body: pushBody.trim(),
-                    url: pushUrl.trim() || "/",
+                    url: pushUrl.trim() || "/other-events",
                 }),
             });
 
@@ -40,7 +40,7 @@ export function PushBroadcaster({ adminSecret }: PushBroadcasterProps) {
 
             setPushStatus({
                 type: "success",
-                text: `Notification sent to ${data.count} subscribed device(s)!`,
+                text: `Notification sent to subscribed device(s)!`,
             });
             setPushBody("");
             setTimeout(() => setPushStatus({ type: "", text: "" }), 4000);
@@ -70,7 +70,7 @@ export function PushBroadcaster({ adminSecret }: PushBroadcasterProps) {
             </div>
 
             <div>
-                <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">
+                <label className="block text-sm font-semibold text-gray-600 mb-1">
                     Notification Title
                 </label>
                 <input
@@ -84,7 +84,7 @@ export function PushBroadcaster({ adminSecret }: PushBroadcasterProps) {
             </div>
 
             <div>
-                <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">
+                <label className="block text-sm font-semibold text-gray-600 mb-1">
                     Message
                 </label>
                 <textarea
@@ -98,7 +98,7 @@ export function PushBroadcaster({ adminSecret }: PushBroadcasterProps) {
             </div>
 
             <div>
-                <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">
+                <label className="block text-sm font-semibold text-gray-600 mb-1">
                     Target Page URL (Optional)
                 </label>
                 <input
@@ -113,7 +113,7 @@ export function PushBroadcaster({ adminSecret }: PushBroadcasterProps) {
             <button
                 type="submit"
                 disabled={isSendingPush}
-                className="w-full bg-emerald-700 hover:bg-emerald-800 disabled:bg-emerald-400 text-white font-semibold py-3 rounded-lg transition"
+                className="w-full bg-primary hover:bg-emerald-800 disabled:bg-emerald-400 text-white font-semibold py-3 rounded-lg transition"
             >
                 {isSendingPush ? "Sending Alert..." : "Send Push Notification"}
             </button>
