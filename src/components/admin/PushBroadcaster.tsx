@@ -60,7 +60,7 @@ export function PushBroadcaster({ adminSecret }: PushBroadcasterProps) {
             className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 space-y-4"
         >
             <div>
-                <h2 className="text-base font-bold text-gray-900">
+                <h2 className="text-base font-bold text-primary">
                     Send Custom Announcement
                 </h2>
                 <p className="text-xs text-gray-500 mt-0.5">
