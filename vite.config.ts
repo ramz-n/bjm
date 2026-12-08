@@ -37,4 +37,12 @@ export default defineConfig({
       },
     }),
   ],
+  server: {
+    proxy: {
+      "/api": {
+        target: "https://barkati.qrcoders.site/",
+        changeOrigin: true,
+      },
+    },
+  },
 });
