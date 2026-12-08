@@ -43,7 +43,7 @@ const OtherEvents = () => {
   const { language, t } = useLanguage();
 
   const [newEvents, setNewEvents] = useState<MasjidEvent[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [_, setIsLoading] = useState(true);
 
   const events = useMemo(() => {
     const currentHijriYear = getCurrentHijriYear();
@@ -119,7 +119,7 @@ const OtherEvents = () => {
   const fetchEvents = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await fetch("/api/events");
+      const res = await fetch("https://barkati.qrcoders.site/api/events");
       if (!res.ok) throw new Error("Failed to load events");
       const data = await res.json();
       setNewEvents(Array.isArray(data) && data.length > 0 ? data.at(-1) : null);
@@ -166,7 +166,7 @@ const OtherEvents = () => {
               {t.otherEvents.headings}
             </p>
           </div>
-          {!isLoading && newEvents.length > 0 && (
+          {newEvents && newEvents.length > 0 && (
             <div>
               <h2 className="text-3xl font-extrabold leading-[1.15] tracking-tight text-primary md:text-5xl">
                 Upcoming News
